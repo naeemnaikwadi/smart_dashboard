@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getCurrentUser, getAuthHeaders } from '../utils/auth';
+import { useAuth } from '../context/authContext';
 import DashboardLayout from '../components/DashboardLayout';
 import { User, Mail, Shield, Edit3, Save, X, Camera } from 'lucide-react';
 
 const Profile = () => {
   const navigate = useNavigate();
-  const currentUser = getCurrentUser();
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const { user, login } = useAuth();
+  const [loading, setLoading] = useState(false);
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -25,18 +25,16 @@ const Profile = () => {
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
   useEffect(() => {
-    if (currentUser) {
-      setUser(currentUser);
+    if (user) {
       setFormData({
-        name: currentUser.name || '',
-        email: currentUser.email || '',
+        name: user.name || '',
+        email: user.email || '',
         currentPassword: '',
         newPassword: '',
         confirmPassword: ''
       });
-      setLoading(false);
     }
-  }, [currentUser?.name, currentUser?.email]); // Only depend on specific fields, not the entire object
+  }, [user?.name, user?.email]); // Only depend on specific fields, not the entire object
 
   const handleInputChange = (e) => {
     setFormData({
@@ -102,23 +100,13 @@ const Profile = () => {
 
       const result = await response.json();
       
-      // Update local storage and state
-      const currentUser = JSON.parse(localStorage.getItem('user'));
-      const updatedUser = { ...currentUser, avatarUrl: result.avatarUrl };
-      localStorage.setItem('user', JSON.stringify(updatedUser));
+      // Update the auth context
+      const updatedUser = { ...user, avatarUrl: result.avatarUrl };
+      login(updatedUser);
       
-      // Also update userName if it exists separately
-      if (localStorage.getItem('userName')) {
-        localStorage.setItem('userName', updatedUser.name);
-      }
-      
-      setUser(updatedUser);
       setSuccess('Profile photo updated successfully!');
       setSelectedPhoto(null);
       setPhotoPreview(null);
-      
-      // Update the user context without page reload
-      window.dispatchEvent(new CustomEvent('userUpdated', { detail: updatedUser }));
     } catch (error) {
       setError('Failed to upload photo. Please try again.');
     } finally {
@@ -128,6 +116,7 @@ const Profile = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    e.stopPropagation();
     setError('');
     setSuccess('');
 
@@ -159,6 +148,8 @@ const Profile = () => {
         updateData.newPassword = formData.newPassword;
       }
 
+      console.log('Submitting profile update:', updateData);
+
       const response = await fetch(`http://localhost:4000/api/users/profile`, {
         method: 'PUT',
         headers: {
@@ -168,33 +159,43 @@ const Profile = () => {
         body: JSON.stringify(updateData)
       });
 
+      console.log('Profile update response status:', response.status);
+
       if (response.ok) {
         const updatedUser = await response.json();
+        console.log('Profile updated successfully:', updatedUser);
+        
+        // Update the auth context
+        login(updatedUser);
         
         // Update local storage
         localStorage.setItem('user', JSON.stringify(updatedUser));
-        
-        // Also update userName if it exists separately
         if (localStorage.getItem('userName')) {
           localStorage.setItem('userName', updatedUser.name);
         }
         
-        setUser(updatedUser);
-        setEditing(false);
-        setSuccess('Profile updated successfully!');
-        
-        // Clear password fields
-        setFormData(prev => ({
-          ...prev,
+        // Update form data with new values
+        setFormData({
+          name: updatedUser.name || '',
+          email: updatedUser.email || '',
           currentPassword: '',
           newPassword: '',
           confirmPassword: ''
-        }));
-
-        // Update the user context without page reload
+        });
+        
+        setEditing(false);
+        setSuccess('Profile updated successfully!');
+        
+        // Dispatch event to update other components
         window.dispatchEvent(new CustomEvent('userUpdated', { detail: updatedUser }));
+        
+        // Clear success message after 3 seconds
+        setTimeout(() => {
+          setSuccess('');
+        }, 3000);
       } else {
         const errorData = await response.json();
+        console.error('Profile update failed:', errorData);
         setError(errorData.message || 'Failed to update profile');
       }
     } catch (error) {
@@ -256,14 +257,20 @@ const Profile = () => {
           <div className="bg-gradient-to-r from-blue-600 to-purple-600 px-8 py-12 text-white">
             <div className="flex items-center space-x-6">
               <div className="relative">
-                <img
-                  src={user?.avatarUrl?.startsWith('http') ? user.avatarUrl : `http://localhost:4000${user?.avatarUrl}`}
-                  alt={user?.name || 'Profile'}
-                  className="w-24 h-24 rounded-full object-cover border-4 border-white shadow-lg"
-                  onError={(e) => {
-                    e.target.src = '/logo192.png';
-                  }}
-                />
+                {user?.avatarUrl ? (
+                  <img
+                    src={user.avatarUrl.startsWith('http') ? user.avatarUrl : `http://localhost:4000${user.avatarUrl}`}
+                    alt={user?.name || 'Profile'}
+                    className="w-24 h-24 rounded-full object-cover border-4 border-white shadow-lg"
+                    onError={(e) => {
+                      e.target.src = '/logo192.png';
+                    }}
+                  />
+                ) : (
+                  <div className="w-24 h-24 bg-white rounded-full flex items-center justify-center text-3xl font-bold text-blue-600 border-4 border-white shadow-lg">
+                    {user?.name?.charAt(0).toUpperCase() || 'U'}
+                  </div>
+                )}
                 {editing && (
                   <label className="absolute -bottom-2 -right-2 bg-white text-gray-700 p-2 rounded-full shadow-lg hover:bg-gray-100 transition-colors cursor-pointer">
                     <Camera size={16} />

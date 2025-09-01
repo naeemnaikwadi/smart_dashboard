@@ -198,14 +198,18 @@ const ViewLearningPaths = () => {
       console.log('Learning paths response:', response);
       
       if (response && response.data) {
-        setPaths(response.data || []);
-        console.log('Learning paths loaded:', response.data);
+        // Filter out any paths with null courseId
+        const validPaths = response.data.filter(path => path && path.courseId);
+        setPaths(validPaths || []);
+        console.log('Learning paths loaded:', validPaths);
       } else {
+        setPaths([]);
         setError('Failed to load learning paths');
       }
     } catch (error) {
       console.error('Error loading learning paths:', error);
       setError('Failed to load learning paths');
+      setPaths([]);
     } finally {
       setLoading(false);
     }
@@ -305,8 +309,12 @@ const ViewLearningPaths = () => {
   };
 
   const getLearningPathsForCourse = (courseId) => {
+    if (!courseId) return [];
+    
     if (selectedCourseFilter === 'all' || selectedCourseFilter === courseId) {
       return paths.filter(path => {
+        if (!path || !path.courseId) return false;
+        
         const pathCourseId = typeof path.courseId === 'object' ? path.courseId._id : path.courseId;
         return pathCourseId === courseId;
       });
@@ -427,6 +435,8 @@ const ViewLearningPaths = () => {
         <div className="space-y-8">
           {getFilteredCourses().length > 0 ? (
             getFilteredCourses().map((course) => {
+              if (!course || !course._id) return null;
+              
               const coursePaths = getLearningPathsForCourse(course._id);
               
               return (
@@ -460,6 +470,8 @@ const ViewLearningPaths = () => {
                     {coursePaths.length > 0 ? (
                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         {coursePaths.map((path) => {
+                          if (!path || !path._id) return null;
+                          
                           const progress = userProgress[path._id]?.overallProgress || 0;
                           const timeSpent = userProgress[path._id]?.timeSpent || 0;
                           
@@ -517,24 +529,28 @@ const ViewLearningPaths = () => {
                                         className="text-blue-600 hover:text-blue-700 text-sm flex items-center gap-1 transition-colors"
                                       >
                                         <Eye className="w-4 h-4" />
-                                        View Materials
+                                        View
                                       </button>
                                     )}
                                   </div>
+                                  
                                   <div className="space-y-2">
                                     {path.resources.slice(0, 3).map((resource, index) => (
-                                      <div key={index} className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-                                        {getResourceIcon(resource.type)}
-                                        <span className="truncate">{resource.title}</span>
-                                        {resource.uploadedFile && (
-                                          <span className="text-green-600 text-xs">✓ Uploaded</span>
+                                      <div key={index} className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
+                                        {resource.type === 'video' ? (
+                                          <Video className="w-3 h-3 text-red-500" />
+                                        ) : resource.type === 'link' ? (
+                                          <Link className="w-3 h-3 text-blue-500" />
+                                        ) : (
+                                          <FileText className="w-3 h-3 text-green-500" />
                                         )}
+                                        <span className="truncate">{resource.title}</span>
                                       </div>
                                     ))}
                                     {path.resources.length > 3 && (
-                                      <div className="text-sm text-gray-500">
+                                      <p className="text-xs text-gray-500 dark:text-gray-400">
                                         +{path.resources.length - 3} more resources
-                                      </div>
+                                      </p>
                                     )}
                                   </div>
                                 </div>
@@ -542,74 +558,35 @@ const ViewLearningPaths = () => {
 
                               {/* Action Buttons */}
                               <div className="p-4 border-t border-gray-200 dark:border-gray-600">
-                                {userRole === 'student' ? (
-                                  <div className="space-y-2">
-                                    <button
-                                      onClick={() => startLearningSession(path._id, path.title)}
-                                      className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg flex items-center justify-center gap-2 transition-colors"
-                                    >
-                                      <Play className="w-4 h-4" />
-                                      {progress > 0 ? 'Continue Learning' : 'Start Learning'}
-                                    </button>
-                                    
-                                    {/* Assessment Button */}
-                                    <button
-                                      onClick={() => startAssessment(path)}
-                                      className="w-full bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg flex items-center justify-center gap-2 transition-colors"
-                                    >
-                                      <Award className="w-4 h-4" />
-                                      Take Assessment
-                                    </button>
-                                  </div>
-                                ) : (
-                                  <div className="flex gap-2">
-                                    <button
-                                      onClick={() => navigate(`/learning-session/${path._id}`)}
-                                      className="flex-1 bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded-lg flex items-center justify-center gap-2 transition-colors"
-                                    >
-                                      Manage Quizzes
-                                    </button>
-                                    <button
-                                      onClick={() => navigate(`/learning-paths/${path._id}/edit`)}
-                                      className="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded-lg flex items-center justify-center gap-2 transition-colors"
-                                    >
-                                      <BookOpen className="w-4 h-4" />
-                                      Edit
-                                    </button>
-                                    <button
-                                      onClick={() => navigate(`/learning-paths/${path._id}/analytics`)}
-                                      className="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg flex items-center justify-center gap-2 transition-colors"
-                                    >
-                                      <Target className="w-4 h-4" />
-                                      Analytics
-                                    </button>
-                                  </div>
-                                )}
+                                <div className="flex gap-2">
+                                  <button
+                                    onClick={() => startLearningSession(path._id)}
+                                    className="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm transition-colors flex items-center justify-center gap-2"
+                                  >
+                                    <Play className="w-4 h-4" />
+                                    Start Learning
+                                  </button>
+                                  <button
+                                    onClick={() => startAssessment(path)}
+                                    className="flex-1 bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded-lg text-sm transition-colors flex items-center justify-center gap-2"
+                                  >
+                                    <Award className="w-4 h-4" />
+                                    Assessment
+                                  </button>
+                                </div>
                               </div>
                             </div>
                           );
                         })}
                       </div>
                     ) : (
-                      <div className="text-center py-12">
-                        <BookOpen className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                        <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
-                          No Learning Paths Yet
-                        </h3>
-                        <p className="text-gray-600 dark:text-gray-300 mb-4">
-                          {userRole === 'instructor' 
-                            ? 'Create your first learning path for this course to get started.'
-                            : 'No learning paths have been created for this course yet.'
-                          }
-                        </p>
+                      <div className="text-center py-8 text-gray-500 dark:text-gray-400">
+                        <p>No learning paths available for this course yet.</p>
                         {userRole === 'instructor' && (
-                          <button
-                            onClick={() => navigate('/create-learning-path', { state: { selectedCourse: course._id } })}
-                            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg flex items-center gap-2 mx-auto"
-                          >
-                            <Plus className="w-4 h-4" />
-                            Create First Learning Path
-                          </button>
+                          <p className="mt-2">Click "Create Learning Path" to build a step-by-step learning journey for your students.</p>
+                        )}
+                        {userRole === 'student' && (
+                          <p className="mt-2">Your instructor will create learning paths for this course soon.</p>
                         )}
                       </div>
                     )}
@@ -618,26 +595,9 @@ const ViewLearningPaths = () => {
               );
             })
           ) : (
-            <div className="text-center py-12">
-              <Target className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
-                No Courses Available
-              </h3>
-              <p className="text-gray-600 dark:text-gray-300 mb-4">
-                {userRole === 'instructor' 
-                  ? 'You need to create courses first before you can create learning paths.'
-                  : 'You are not enrolled in any courses yet.'
-                }
-              </p>
-              {userRole === 'instructor' && (
-                <button
-                  onClick={() => navigate('/create-course')}
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg flex items-center gap-2 mx-auto"
-                >
-                  <Plus className="w-4 h-4" />
-                  Create Course
-                </button>
-              )}
+            <div className="text-center py-12 text-gray-500 dark:text-gray-400">
+              <p className="text-lg mb-4">No courses available.</p>
+              <p>Please check back later or contact your instructor.</p>
             </div>
           )}
         </div>

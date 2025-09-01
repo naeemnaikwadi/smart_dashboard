@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const mongoose = require('mongoose');
-const { auth, instructorOnly } = require('../middleware/auth');
+const { auth, instructorOnly, studentOnly, adminOrInstructor } = require('../middleware/auth');
 const Classroom = require('../models/Classroom');
 const User = require('../models/User');
 const multer = require('multer');

@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const Course = require('../models/Course');
 const Classroom = require('../models/Classroom');
-const { auth, instructorOnly } = require('../middleware/auth');
+const { auth, instructorOnly, studentOnly, adminOnly } = require('../middleware/auth');
 
 // @route   GET api/courses
 // @desc    Get all courses (for testing)

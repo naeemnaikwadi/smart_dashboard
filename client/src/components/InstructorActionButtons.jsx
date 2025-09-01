@@ -22,16 +22,16 @@ const InstructorActionButtons = () => {
       onClick: () => navigate('/instructor/classrooms'),
     },
     {
+      title: 'Live Sessions',
+      description: 'Manage and join live learning sessions.',
+      actionText: 'Manage',
+      onClick: () => navigate('/live-sessions-dashboard'),
+    },
+    {
       title: 'Student Info',
       description: 'Check student performance and progress.',
       actionText: 'Check',
       onClick: () => navigate('/student-info'),
-    },
-    {
-      title: 'More',
-      description: 'Additional tools and features.',
-      actionText: 'Explore',
-      onClick: () => alert('More tools coming soon'),
     },
   ];
 

@@ -162,7 +162,7 @@ const LearningSession = () => {
       const passedPreviously = Array.isArray(userProgress?.quizResults)
         ? userProgress.quizResults.some(r => String(r.stepId) === String(step._id) && r.passed)
         : false;
-      if (step?.hasQuiz && step?.quizRequired && stepQuiz && !((quizResults && quizResults.passed) || passedPreviously)) {
+      if ((step?.hasQuiz || stepQuiz) && step?.quizRequired && stepQuiz && !((quizResults && quizResults.passed) || passedPreviously)) {
         setActiveQuiz(stepQuiz);
         return;
       }
@@ -190,7 +190,7 @@ const LearningSession = () => {
       const passedPreviously = Array.isArray(userProgress?.quizResults)
         ? userProgress.quizResults.some(r => String(r.stepId) === String(step._id) && r.passed)
         : false;
-      if (step?.hasQuiz && step?.quizRequired && stepQuiz && !passedPreviously) {
+      if ((step?.hasQuiz || stepQuiz) && step?.quizRequired && stepQuiz && !passedPreviously) {
         setActiveQuiz(stepQuiz);
         return;
       }
@@ -585,7 +585,7 @@ const LearningSession = () => {
                         Delete Quiz
                       </button>
                     )}
-                    {step?.hasQuiz && stepQuiz && (
+                    {(step?.hasQuiz || stepQuiz) && stepQuiz && (
                       <button
                         onClick={startStepQuiz}
                         className="flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors"

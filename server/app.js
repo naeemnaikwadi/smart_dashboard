@@ -73,12 +73,17 @@ app.use('/api/courses', require('./routes/courses'));
 app.use('/api/classrooms', require('./routes/classrooms'));
 app.use('/api/student', require('./routes/student')); // Student routes
 app.use('/api/upload', require('./routes/fileUpload')); // File upload routes (Cloudinary)
-app.use('/api/cloudinary', (req, res, next) => require('./routes/fileUpload'));
+app.use('/api/cloudinary',require('./routes/fileUpload'));
 app.use('/api/doubts', require('./routes/doubts')); // Doubt routes
 app.use('/api/notifications', require('./routes/notifications')); // Notification routes
 app.use('/api/progress', require('./routes/progress')); // Progress routes
 app.use('/api/live-sessions', require('./routes/liveSession')); // Live session routes
 app.use('/api/quizzes', require('./routes/quizRoutes')); // Quiz routes
+app.use('/api/course-quizzes', require('./routes/courseQuizzes')); // Course Quiz routes
+app.use('/api/assignments', require('./routes/assignments')); // Assignment routes
+app.use('/api/downloads', require('./routes/downloads')); // Downloads routes
+app.use('/api/livekit', require('./routes/livekit')); // LiveKit routes
+app.use('/api/admin', require('./routes/admin')); // Admin routes
 
 // Test route
 app.get('/test', (req, res) => {

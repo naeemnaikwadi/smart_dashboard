@@ -63,7 +63,7 @@ Time Spent: ${formatTime(timeSpent)}
 Performance: ${getPerformanceMessage(percentage)}
 
 Detailed Results:
-${answers.map((answer, index) => {
+${(answers || []).map((answer, index) => {
   const question = quiz.questions.find(q => q._id === answer.questionId);
   return `
 Question ${index + 1}: ${question?.question}

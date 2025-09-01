@@ -2,11 +2,12 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { clearUser } from '../redux/userSlice';
+import { useAuth } from '../context/authContext';
 import logo from '../assets/logo.png';
 import {
   Menu, Moon, Sun, ChevronDown,
   LayoutDashboard, Video, Upload, Users, BookOpen,
-  BadgeCheck, Calendar, Target, TrendingUp, Plus,
+  BadgeCheck, Calendar, Target, TrendingUp, Plus, Activity,
   Home,
   X,
   LogOut,
@@ -14,7 +15,8 @@ import {
   MessageCircle,
   Bell,
   Award,
-  Star
+  Star,
+  FileText
 } from 'lucide-react';
 import LiveSessionCalendar from './LiveSessionCalendar';
 import NotificationPopup from './NotificationPopup';
@@ -30,25 +32,41 @@ export default function DashboardLayout({ role, children }) {
   const dropdownRef = useRef();
   const [showCalendarModal, setShowCalendarModal] = useState(false);
 
-  const [user, setUser] = useState(null);
+  const { user } = useAuth();
 
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
 
-  const initial = (user?.name || "U").charAt(0).toUpperCase();
+  // Get user data from multiple sources to ensure it's always available
+  const currentUser = user || (() => {
+    try {
+      return JSON.parse(localStorage.getItem('user') || '{}');
+    } catch {
+      return {};
+    }
+  })();
 
-  useEffect(() => {
-    const storedUser = JSON.parse(localStorage.getItem('user'));
-    if (storedUser) setUser(storedUser);
-    
-
-  }, []);
+  const initial = (currentUser?.name || "U").charAt(0).toUpperCase();
 
 
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDark);
   }, [isDark]);
+
+  useEffect(() => {
+    // Listen for user updates from profile changes
+    const handleUserUpdate = (event) => {
+      // Force re-render by updating a state
+      setDropdownOpen(false);
+    };
+    
+    window.addEventListener('userUpdated', handleUserUpdate);
+    
+    return () => {
+      window.removeEventListener('userUpdated', handleUserUpdate);
+    };
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -66,7 +84,10 @@ export default function DashboardLayout({ role, children }) {
     setIsDark(!isDark);
   };
 
+  const { logout } = useAuth();
+  
   const logoutHandler = () => {
+    logout();
     dispatch(clearUser());
     navigate('/login');
   };
@@ -81,11 +102,24 @@ export default function DashboardLayout({ role, children }) {
     }
   })();
 
-  const sidebarLinks = resolvedRole === 'instructor'
+  const sidebarLinks = resolvedRole === 'admin'
+    ? [
+        { label: 'Admin Dashboard', path: '/admin', icon: <LayoutDashboard size={18} /> },
+        { label: 'User Management', path: '/admin/users', icon: <Users size={18} /> },
+        { label: 'Classrooms', path: '/admin/classrooms', icon: <Target size={18} /> },
+        { label: 'Courses', path: '/admin/courses', icon: <BookOpen size={18} /> },
+        { label: 'Live Sessions', path: '/admin/live-sessions', icon: <Video size={18} /> },
+        { label: 'Learning Paths', path: '/admin/learning-paths', icon: <TrendingUp size={18} /> },
+        { label: 'System Health', path: '/admin/system-health', icon: <Activity size={18} /> },
+        { label: 'Profile', path: '/profile', icon: <BadgeCheck size={18} /> },
+      ]
+    : resolvedRole === 'instructor'
     ? [
         { label: 'Dashboard', path: '/instructor', icon: <LayoutDashboard size={18} /> },
         { label: 'My Courses', path: '/instructor/courses', icon: <BookOpen size={18} /> },
         { label: 'Classrooms', path: '/instructor/classrooms', icon: <Users size={18} /> },
+        { label: 'Assignments', path: '/assignments', icon: <FileText size={18} /> },
+        { label: 'Quizzes', path: '/quizzes', icon: <Award size={18} /> },
         { label: 'Student Management', path: '/student-info', icon: <Users size={18} /> },
         { label: 'Learning Paths', path: '/learning-paths', icon: <Target size={18} /> },
         { label: 'Live Sessions', path: '/live-sessions', icon: <Video size={18} /> },
@@ -102,6 +136,8 @@ export default function DashboardLayout({ role, children }) {
         { label: 'Dashboard', path: '/student', icon: <LayoutDashboard size={18} /> },
         { label: 'My Courses', path: '/student-courses', icon: <BookOpen size={18} /> },
         { label: 'Classrooms', path: '/student/classrooms', icon: <Users size={18} /> },
+        { label: 'Assignments', path: '/assignments', icon: <FileText size={18} /> },
+        { label: 'Quizzes', path: '/quizzes', icon: <Award size={18} /> },
         { label: 'Learning Paths', path: '/learning-paths', icon: <Target size={18} /> },
         { label: 'Live Sessions', path: '/student/live-sessions', icon: <Video size={18} /> },
         { label: 'Doubts', path: '/student/doubts', icon: <MessageCircle size={18} /> },
@@ -180,7 +216,7 @@ export default function DashboardLayout({ role, children }) {
                       : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'}`}
                 >
                   {link.icon}
-                  <span className="hidden sm:inline">{link.label}</span>
+                  <span className="block">{link.label}</span>
                 </button>
               ))}
             </nav>
@@ -209,7 +245,8 @@ export default function DashboardLayout({ role, children }) {
               </button>
               
               <h1 className="text-lg md:text-2xl font-bold text-gray-900 dark:text-white">
-                {resolvedRole === 'instructor' ? 'Instructor Dashboard' : 'Student Dashboard'}
+                {resolvedRole === 'admin' ? 'Admin Dashboard' : 
+                 resolvedRole === 'instructor' ? 'Instructor Dashboard' : 'Student Dashboard'}
               </h1>
             </div>
             
@@ -234,24 +271,24 @@ export default function DashboardLayout({ role, children }) {
               <div className="relative">
       {/* Avatar */}
       <div
-        className="w-9 h-9 rounded-full bg-blue-600 text-white  flex items-center justify-center text-sm font-semibold cursor-pointer overflow-hidden"
+        className="w-9 h-9 rounded-full bg-blue-600 text-white flex items-center justify-center text-sm font-semibold cursor-pointer overflow-hidden"
         onClick={() => setOpen(!open)}
       >
-        {user?.avatarUrl ? (
+        {currentUser?.avatarUrl ? (
           <img
             src={
-              user?.avatarUrl?.startsWith("http")
-                ? user.avatarUrl
-                : `http://localhost:4000${user?.avatarUrl}`
+              currentUser?.avatarUrl?.startsWith("http")
+                ? currentUser.avatarUrl
+                : `http://localhost:4000${currentUser?.avatarUrl}`
             }
-            alt={user?.name || "User"}
+            alt={currentUser?.name || "User"}
             className="w-full h-full object-cover"
             onError={(e) => {
               e.target.style.display = "none";
             }}
           />
         ) : (
-          initial
+          <span>{initial}</span>
         )}
       </div>
 

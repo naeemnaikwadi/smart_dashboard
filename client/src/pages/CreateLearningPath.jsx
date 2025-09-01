@@ -303,6 +303,57 @@ const CreateLearningPath = () => {
       });
 
       if (response.ok) {
+        const learningPathData = await response.json();
+        
+        // Create quizzes for steps that have quiz drafts
+        const quizCreationPromises = steps
+          .map((step, index) => {
+            // Find the corresponding step in the created learning path
+            const createdStep = learningPathData.steps[index];
+            if (!step.quizDraft || !step.quizDraft.questions || step.quizDraft.questions.length === 0) {
+              return null;
+            }
+
+            return (async () => {
+              try {
+                const quizData = {
+                  title: step.quizDraft.title,
+                  description: step.quizDraft.description,
+                  learningPathId: learningPathData._id,
+                  stepId: createdStep._id, // Use the step ID from the created learning path
+                  timeLimit: step.quizDraft.timeLimit,
+                  passingScore: step.quizDraft.passingScore,
+                  allowRetakes: step.quizDraft.allowRetakes,
+                  maxAttempts: step.quizDraft.maxAttempts,
+                  questions: step.quizDraft.questions
+                };
+
+                const quizResponse = await fetch('http://localhost:4000/api/quizzes', {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                  },
+                  body: JSON.stringify(quizData)
+                });
+
+                if (quizResponse.ok) {
+                  return await quizResponse.json();
+                } else {
+                  console.error('Failed to create quiz for step:', step.title);
+                  return null;
+                }
+              } catch (error) {
+                console.error('Error creating quiz for step:', step.title, error);
+                return null;
+              }
+            })();
+          })
+          .filter(Boolean); // Remove null entries
+
+        // Wait for all quiz creations to complete
+        await Promise.all(quizCreationPromises);
+        
         setSuccess('Learning path created successfully!');
         setTimeout(() => {
           navigate('/learning-paths');

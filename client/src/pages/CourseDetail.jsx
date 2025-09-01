@@ -7,6 +7,8 @@ import DashboardLayout from '../components/DashboardLayout';
 import CourseRating from '../components/CourseRating';
 import FileViewer from '../components/FileViewer';
 import Toast from '../components/Toast';
+import QuizSection from '../components/QuizSection';
+import AssignmentSection from '../components/AssignmentSection';
 import { MessageCircle, Plus } from 'lucide-react';
 
 const CourseDetail = () => {
@@ -338,6 +340,26 @@ const CourseDetail = () => {
               }`}
             >
               Learning Paths
+            </button>
+            <button
+              onClick={() => setActiveTab('quizzes')}
+              className={`py-2 px-1 border-b-2 font-medium text-sm ${
+                activeTab === 'quizzes'
+                  ? 'border-indigo-500 text-indigo-600 dark:text-indigo-400'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
+              }`}
+            >
+              Quizzes
+            </button>
+            <button
+              onClick={() => setActiveTab('assignments')}
+              className={`py-2 px-1 border-b-2 font-medium text-sm ${
+                activeTab === 'assignments'
+                  ? 'border-indigo-500 text-indigo-600 dark:text-indigo-400'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
+              }`}
+            >
+              Assignments
             </button>
             {/* Ratings tab remains accessible from course page only; removed from layout */}
             <button
@@ -891,6 +913,20 @@ const CourseDetail = () => {
                 </div>
               )}
             </div>
+          </div>
+        )}
+
+        {/* Quizzes Tab */}
+        {activeTab === 'quizzes' && (
+          <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow">
+            <QuizSection courseId={courseId} classroomId={course?.classroom?._id} />
+          </div>
+        )}
+
+        {/* Assignments Tab */}
+        {activeTab === 'assignments' && (
+          <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow">
+            <AssignmentSection courseId={courseId} classroomId={course?.classroom?._id} />
           </div>
         )}
 

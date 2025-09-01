@@ -1,4 +1,5 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import LandingPage from './pages/LandingPage';
 import Register from './pages/Register';
 import Login from './pages/Login';
 import InstructorDashboard from './pages/InstructorDashboard';
@@ -32,7 +33,7 @@ import LearningSession from './pages/LearningSession';
 import EditCourse from './pages/EditCourse';
 import Profile from './pages/Profile';
 import StudentDownloads from './pages/StudentDownloads';
-import StudentLiveSessions from './pages/StudentLiveSessions';
+import AllLiveSessions from './pages/AllLiveSessions';
 import StudentCourses from './pages/StudentCourses';
 import InstructorDoubts from './pages/InstructorDoubts';
 import StudentDoubts from './pages/StudentDoubts';
@@ -40,17 +41,28 @@ import CourseDoubts from './pages/CourseDoubts';
 import Notifications from './pages/Notifications';
 import AssessmentDashboard from './pages/AssessmentDashboard';
 import InstructorReviews from './pages/InstructorReviews';
+import LiveSessionsDashboard from './pages/LiveSessionsDashboard';
+import DownloadsDashboard from './pages/DownloadsDashboard';
+import AdminDashboard from './pages/AdminDashboard';
+import AdminUserManagement from './pages/AdminUserManagement';
+import AdminClassroomManagement from './pages/AdminClassroomManagement';
+import AdminClassroomDetail from './pages/AdminClassroomDetail';
+import AdminCourseCreate from './pages/AdminCourseCreate';
+import AdminClassroomCreate from './pages/AdminClassroomCreate';
+import AllAssignments from './pages/AllAssignments';
+import AllQuizzes from './pages/AllQuizzes';
+
 
 function App() {
   return (
     <Router>
       <Routes>
         {/* Public routes */}
-        <Route path="/" element={<Login />} />
+        <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/student-sessions" element={<StudentSessions />} />
-        <Route path="/live-sessions" element={<LiveSessionsPage />} />
+        <Route path="/live-sessions" element={<LiveSessionsDashboard />} />
         <Route path="/skills/:id" element={<SkillPage />} />
         <Route path="/live-session" element={<LiveSession />} />
         <Route path="/instructor/create" element={<CreateLiveSession />} />
@@ -117,7 +129,7 @@ function App() {
           path="/student/live-sessions"
           element={
             <ProtectedRoute role="student">
-              <StudentLiveSessions />
+              <AllLiveSessions />
             </ProtectedRoute>
           }
         />
@@ -285,6 +297,8 @@ function App() {
           }
         />
         
+
+        
         {/* Notification Routes */}
         <Route
           path="/notifications"
@@ -301,6 +315,126 @@ function App() {
           element={
             <ProtectedRoute role="student">
               <AssessmentDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Live Sessions Dashboard Routes */}
+        <Route
+          path="/live-sessions-dashboard"
+          element={
+            <ProtectedRoute>
+              <LiveSessionsDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Downloads Dashboard Routes */}
+        <Route
+          path="/downloads"
+          element={
+            <ProtectedRoute role="student">
+              <DownloadsDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Global Assignments/Quizzes pages */}
+        <Route
+          path="/assignments"
+          element={
+            <ProtectedRoute>
+              <AllAssignments />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/quizzes"
+          element={
+            <ProtectedRoute>
+              <AllQuizzes />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Admin Routes */}
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute role="admin">
+              <AdminDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/users"
+          element={
+            <ProtectedRoute role="admin">
+              <AdminUserManagement />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/classrooms"
+          element={
+            <ProtectedRoute role="admin">
+              <AdminClassroomManagement />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/classrooms/:classroomId/detail"
+          element={
+            <ProtectedRoute role="admin">
+              <AdminClassroomDetail />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/courses/create"
+          element={
+            <ProtectedRoute role="admin">
+              <AdminCourseCreate />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/classrooms/create"
+          element={
+            <ProtectedRoute role="admin">
+              <AdminClassroomCreate />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/courses"
+          element={
+            <ProtectedRoute role="admin">
+              <AdminDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/live-sessions"
+          element={
+            <ProtectedRoute role="admin">
+              <AdminDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/learning-paths"
+          element={
+            <ProtectedRoute role="admin">
+              <AdminDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/system-health"
+          element={
+            <ProtectedRoute role="admin">
+              <AdminDashboard />
             </ProtectedRoute>
           }
         />

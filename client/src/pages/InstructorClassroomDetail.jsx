@@ -151,143 +151,218 @@ const InstructorClassroomDetail = () => {
           )}
 
           {/* Classroom Details Card */}
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-3">
-              <BookOpen className="w-7 h-7 text-blue-600" />
-              Classroom Information
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              <div className="text-center p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
-                <BookOpen className="w-8 h-8 text-blue-600 mx-auto mb-2" />
-                <div className="text-2xl font-bold text-blue-600">{classroom?.name}</div>
-                <div className="text-sm text-blue-600/80">Classroom Name</div>
-              </div>
-              <div className="text-center p-4 bg-green-50 dark:bg-green-900/20 rounded-xl">
-                <Users className="w-8 h-8 text-green-600 mx-auto mb-2" />
-                <div className="text-2xl font-bold text-green-600">{classroom?.students?.length || 0}</div>
-                <div className="text-sm text-green-600/80">Total Students</div>
-              </div>
-              <div className="text-center p-4 bg-purple-50 dark:bg-purple-900/20 rounded-xl">
-                <BookOpen className="w-8 h-8 text-purple-600 mx-auto mb-2" />
-                <div className="text-2xl font-bold text-purple-600">{courses.length}</div>
-                <div className="text-sm text-purple-600/80">Total Courses</div>
-              </div>
-              <div className="text-center p-4 bg-orange-50 dark:bg-orange-900/20 rounded-xl">
-                <Calendar className="w-8 h-8 text-orange-600 mx-auto mb-2" />
-                <div className="text-2xl font-bold text-orange-600">
-                  {new Date(classroom?.date).toLocaleDateString()}
-                </div>
-                <div className="text-sm text-orange-600/80">Created Date</div>
-              </div>
+          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden mb-6">
+            <div className="p-6 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20">
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+                Classroom Information
+              </h2>
+              <p className="text-gray-600 dark:text-gray-300">
+                Manage your virtual learning space and courses
+              </p>
             </div>
-            <div className="mt-6 p-4 bg-gray-50 dark:bg-gray-700 rounded-xl">
-              <p className="text-gray-700 dark:text-gray-300">
-                <strong>Description:</strong> {classroom?.description}
-              </p>
-              <p className="text-gray-700 dark:text-gray-300 mt-2">
-                <strong>Entry Code:</strong> <code className="bg-gray-200 dark:bg-gray-600 px-2 py-1 rounded">{classroom?.entryCode}</code>
-              </p>
+            <div className="p-6">
+              <div className="grid md:grid-cols-2 gap-6">
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                      Classroom Name
+                    </label>
+                    <p className="text-lg font-semibold text-gray-900 dark:text-white">
+                      {classroom?.name}
+                    </p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                      Description
+                    </label>
+                    <p className="text-gray-600 dark:text-gray-300">
+                      {classroom?.description || 'No description provided'}
+                    </p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                      Course Type
+                    </label>
+                    <p className="text-gray-600 dark:text-gray-300">
+                      {classroom?.course || 'General'}
+                    </p>
+                  </div>
+                </div>
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                      Entry Code
+                    </label>
+                    <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 p-4 rounded-xl border border-blue-200 dark:border-blue-700">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-blue-800 dark:text-blue-200 font-semibold text-sm">
+                            Share with students
+                          </p>
+                        </div>
+                        <div className="bg-white dark:bg-gray-800 px-3 py-2 rounded-lg border border-blue-300 dark:border-blue-600">
+                          <span className="font-mono text-lg font-bold text-blue-800 dark:text-blue-200">
+                            {classroom?.entryCode}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                      Created Date
+                    </label>
+                    <p className="text-gray-600 dark:text-gray-300">
+                      {classroom?.date ? new Date(classroom.date).toLocaleDateString('en-US', {
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric'
+                      }) : 'N/A'}
+                    </p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                      Students Enrolled
+                    </label>
+                    <p className="text-gray-600 dark:text-gray-300">
+                      {classroom?.students?.length || 0} students
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* Courses Section */}
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
-                <BookOpen className="w-7 h-7 text-green-600" />
-                Courses ({filteredCourses.length})
-              </h2>
-              {/* The Create New Course button is now in the header */}
-            </div>
-
-
-
-            {/* Search and Filter Bar */}
-            <div className="mb-6 flex flex-col sm:flex-row gap-4">
-              <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-                <input
-                  type="text"
-                  placeholder="Search courses..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
-                />
+          {/* Search and Filters */}
+          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6 mb-6">
+            <div className="flex flex-col md:flex-row gap-4">
+              <div className="flex-1">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                  <input
+                    type="text"
+                    placeholder="Search courses..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+                  />
+                </div>
               </div>
-              <div className="flex gap-2">
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                  className="px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
-                >
-                  <option value="name">Name</option>
-                  <option value="date">Date</option>
-                  <option value="createdAt">Created</option>
-                </select>
+              <div className="flex gap-3">
+                <div className="flex items-center gap-2">
+                  <Filter className="w-5 h-5 text-gray-600" />
+                  <select
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value)}
+                    className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+                  >
+                    <option value="date">Date</option>
+                    <option value="name">Name</option>
+                  </select>
+                </div>
                 <button
                   onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
-                  className="px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-700 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                  className="p-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
                 >
                   {sortOrder === 'asc' ? <SortAsc className="w-5 h-5" /> : <SortDesc className="w-5 h-5" />}
                 </button>
               </div>
             </div>
+          </div>
 
-            {/* Courses Grid */}
-            {filteredCourses.length === 0 ? (
-              <div className="text-center py-12">
-                <BookOpen className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
-                  {searchTerm ? 'No courses found' : 'No courses yet'}
-                </h3>
-                <p className="text-gray-500 dark:text-gray-400">
-                  {searchTerm ? 'Try adjusting your search terms' : 'Create your first course to get started'}
-                </p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {filteredCourses.map(course => (
-                  <div key={course._id} className="bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl p-6 hover:shadow-lg transition-all duration-200 hover:scale-105">
-                    <div className="flex justify-between items-start mb-4">
-                      <div className="flex-1">
-                        <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">{course.name}</h3>
-                        <p className="text-gray-600 dark:text-gray-300 text-sm mb-3 line-clamp-2">{course.description}</p>
-                        <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
-                          <Calendar className="w-4 h-4" />
-                          {new Date(course.date).toLocaleDateString()}
-                        </div>
+          {/* Courses Grid */}
+          {filteredCourses.length === 0 ? (
+            <div className="text-center py-12 bg-white dark:bg-gray-800 rounded-xl shadow-md">
+              <BookOpen className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+              <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
+                {searchTerm ? 'No courses found' : 'No courses yet'}
+              </h3>
+              <p className="text-gray-500 dark:text-gray-400 mb-4">
+                {searchTerm ? 'Try adjusting your search terms' : 'Create your first course to get started'}
+              </p>
+              {!searchTerm && (
+                <button
+                  onClick={() => navigate(`/create-course/${classroomId}`)}
+                  className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg flex items-center gap-2 mx-auto"
+                >
+                  <Plus className="w-5 h-5" />
+                  Create First Course
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredCourses.map(course => (
+                <div key={course._id} className="bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-shadow">
+                  {/* Course Header */}
+                  <div className="p-6 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20">
+                    <div className="flex justify-between items-start mb-3">
+                      <h3 className="text-lg font-bold text-gray-900 dark:text-white">
+                        {course.name}
+                      </h3>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => navigate(`/course/${course._id}`)}
+                          className="p-2 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors"
+                          title="View Course"
+                        >
+                          <Eye className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => navigate(`/edit-course/${course._id}`)}
+                          className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                          title="Edit Course"
+                        >
+                          <Edit className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteCourse(course._id)}
+                          className="p-2 text-red-600 hover:bg-red-100 rounded-lg transition-colors"
+                          title="Delete Course"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
                       </div>
                     </div>
-                    <div className="flex gap-2">
+                    <p className="text-gray-600 dark:text-gray-300 text-sm">
+                      {course.description || 'No description available'}
+                    </p>
+                  </div>
+
+                  {/* Course Details */}
+                  <div className="p-6">
+                    <div className="space-y-3">
+                      <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                        <Calendar className="w-4 h-4" />
+                        <span>Created: {new Date(course.date).toLocaleDateString()}</span>
+                      </div>
+                    </div>
+
+                    {/* Action Buttons */}
+                    <div className="mt-6 flex gap-2">
                       <button
-                        onClick={() => navigate(`/instructor/course/${course._id}`)}
-                        className="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors flex items-center justify-center gap-2"
+                        onClick={() => navigate(`/course/${course._id}`)}
+                        className="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm transition-colors flex items-center justify-center gap-2"
                       >
                         <Eye className="w-4 h-4" />
-                        View
+                        View Course
                       </button>
                       <button
                         onClick={() => navigate(`/edit-course/${course._id}`)}
-                        className="px-4 py-2 bg-yellow-600 hover:bg-yellow-700 text-white rounded-lg font-medium transition-colors"
+                        className="flex-1 bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg text-sm transition-colors flex items-center justify-center gap-2"
                       >
                         <Edit className="w-4 h-4" />
-                      </button>
-                      <button
-                        onClick={() => handleDeleteCourse(course._id)}
-                        className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition-colors"
-                      >
-                        <Trash2 className="w-4 h-4" />
+                        Edit
                       </button>
                     </div>
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
-      </div>
-    </DashboardLayout>
-  );
+      </DashboardLayout>
+    );
 };
 
 export default InstructorClassroomDetail;

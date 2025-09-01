@@ -30,7 +30,7 @@ io.on('connection', (socket) => {
 
   // General messaging (e.g. polls, announcements)
   socket.on('message', ({ room, msg }) => {
-    io.to(room).emit('new-message', msg);
+    io.to(room).emit('room-message', msg);
   });
 
   socket.on('disconnect', () => {

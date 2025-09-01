@@ -87,30 +87,19 @@ const FileViewer = ({ file, isOpen, onClose }) => {
         }
       };
       return (
-        <div className="w-full h-96">
-          {fileUrl.includes('res.cloudinary.com') ? (
-            <div className="w-full h-full">
-              <iframe
-                src={`${(blobUrl || fileUrl)}#toolbar=1&navpanes=1&scrollbar=1`}
-                className="w-full h-full border-0 rounded-lg"
-                title={file.filename || file.originalName}
-                onLoad={() => setIsLoading(false)}
-                onError={() => {
-                  setIsLoading(false);
-                  // Try blob fallback before showing error
-                  tryLoadBlob();
-                }}
-              />
-              <div className="mt-2 text-center">
-                <p className="text-sm text-gray-600 mb-2">If PDF doesn't load, try opening in new tab:</p>
-                <button
-                  onClick={handleOpenInNewTab}
-                  className="px-3 py-1 bg-green-600 text-white rounded text-sm hover:bg-green-700"
-                >
-                  Open PDF in New Tab
-                </button>
-              </div>
-            </div>
+        <div className="w-full h-full">
+          {fileUrl.includes('res.cloudinary.com') || blobUrl ? (
+            <iframe
+              src={`${(blobUrl || fileUrl)}#toolbar=1&navpanes=1&scrollbar=1&view=FitH`}
+              className="w-full h-full border-0"
+              title={file.filename || file.originalName}
+              onLoad={() => setIsLoading(false)}
+              onError={() => {
+                setIsLoading(false);
+                // Try blob fallback before showing error
+                tryLoadBlob();
+              }}
+            />
           ) : (
             <div className="flex flex-col items-center justify-center h-full space-y-4">
               <FileText className="w-16 h-16 text-gray-400" />
@@ -263,8 +252,8 @@ const FileViewer = ({ file, isOpen, onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
+    <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-2 sm:p-4">
+      <div className={`bg-white rounded-lg shadow-xl w-full h-full overflow-hidden ${isPdf(file.mimetype || file.fileType) ? 'max-w-7xl max-h-[98vh] flex flex-col' : 'max-w-4xl max-h-[90vh]'}`}>
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-gray-200">
           <h2 className="text-lg font-semibold text-gray-900">
@@ -279,8 +268,8 @@ const FileViewer = ({ file, isOpen, onClose }) => {
         </div>
 
         {/* Content */}
-        <div className="p-4 overflow-y-auto max-h-[calc(90vh-120px)]">
-          {renderFileInfo()}
+        <div className={`${isPdf(file.mimetype || file.fileType) ? 'flex-1' : 'p-4 overflow-y-auto max-h-[calc(90vh-120px)]'}`}>
+          {!isPdf(file.mimetype || file.fileType) && renderFileInfo()}
           
           {isLoading && (
             <div className="flex justify-center py-8">

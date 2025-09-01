@@ -5,7 +5,7 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const User = require('../models/User');
-const { auth } = require('../middleware/auth');
+const { auth, adminOnly } = require('../middleware/auth');
 const bcrypt = require('bcryptjs');
 const CloudinaryService = require('../services/cloudinaryService');
 
@@ -73,7 +73,7 @@ router.put('/profile', auth, async (req, res) => {
       avatarUrl: user.avatarUrl
     };
 
-    res.json({ message: 'Profile updated successfully', user: updatedUser });
+    res.json(updatedUser);
   } catch (error) {
     console.error('Profile update error:', error);
     res.status(500).json({ message: 'Failed to update profile' });

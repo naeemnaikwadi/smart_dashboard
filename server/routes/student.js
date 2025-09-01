@@ -151,7 +151,19 @@ router.get('/classroom/:classroomId', auth, instructorOnly, async (req, res) => 
 // GET /api/student/courses
 router.get('/courses', auth, studentOnly, async (req, res) => {
   try {
-    const courses = await Course.find({ studentsEnrolled: req.user.id })
+    // First, find classrooms where the student is enrolled
+    const enrolledClassrooms = await Classroom.find({
+      students: req.user.id
+    });
+
+    if (enrolledClassrooms.length === 0) {
+      return res.json({ courses: [] });
+    }
+
+    const classroomIds = enrolledClassrooms.map(c => c._id);
+
+    // Find courses for these classrooms
+    const courses = await Course.find({ classroom: { $in: classroomIds } })
       .populate('classroom', 'name')
       .populate('instructor', 'name')
       .sort({ createdAt: -1 });

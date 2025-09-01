@@ -11,10 +11,10 @@ const actions = [
     path: "/student/courses"
   },
   {
-    title: "Join Live Session",
-    description: "Participate in real-time instructor-led sessions.",
-    actionText: "Join Now",
-    path: "/student/live-sessions"
+    title: "Live Sessions",
+    description: "View and join live learning sessions with instructors.",
+    actionText: "View Sessions",
+    path: "/live-sessions-dashboard"
   },
   {
     title: "Classrooms",
@@ -26,7 +26,7 @@ const actions = [
     title: "Downloads",
     description: "View your downloaded resources and documents.",
     actionText: "View",
-    path: "/student/downloads"
+    path: "/downloads"
   },
 ];
 

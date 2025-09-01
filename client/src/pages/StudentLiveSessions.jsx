@@ -113,13 +113,8 @@ const StudentLiveSessions = () => {
 
       const token = localStorage.getItem('token');
       
-      // Build query parameters
-      const params = new URLSearchParams();
-      if (selectedStatus !== 'all') params.append('status', selectedStatus);
-      if (selectedClassroom !== 'all') params.append('classroom', selectedClassroom);
-      if (selectedCourse !== 'all') params.append('courseId', selectedCourse);
-      
-      const response = await fetch(`http://localhost:4000/api/live-sessions?${params}`, {
+      // Use the live-sessions endpoint directly which filters by user role
+      const response = await fetch('http://localhost:4000/api/live-sessions', {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -128,22 +123,34 @@ const StudentLiveSessions = () => {
       if (response.ok) {
         const allSessions = await response.json();
         
-        // Filter sessions by enrolled classrooms if no specific filters
+        // Apply client-side filters
         let filteredSessions = allSessions;
-        if (selectedClassroom === 'all' && selectedCourse === 'all') {
-          filteredSessions = allSessions.filter(session => {
-            const sessionClassroomId = (session.classroom?._id || session.classroom || '').toString();
-            return classrooms.some(classroom => classroom._id.toString() === sessionClassroomId);
-          });
+        
+        if (selectedStatus !== 'all') {
+          filteredSessions = filteredSessions.filter(session => session.status === selectedStatus);
+        }
+        
+        if (selectedClassroom !== 'all') {
+          filteredSessions = filteredSessions.filter(session => 
+            (session.classroom?._id || session.classroom) === selectedClassroom
+          );
+        }
+        
+        if (selectedCourse !== 'all') {
+          filteredSessions = filteredSessions.filter(session => 
+            (session.courseId?._id || session.courseId) === selectedCourse
+          );
         }
         
         setSessions(filteredSessions);
       } else {
         console.warn('Failed to load live sessions:', response.status);
+        setError('Failed to load live sessions. Please try again.');
         setSessions([]);
       }
     } catch (error) {
       console.error('Error loading live sessions:', error);
+      setError('Failed to load live sessions. Please check your connection.');
       setSessions([]);
     } finally {
       setLoading(false);

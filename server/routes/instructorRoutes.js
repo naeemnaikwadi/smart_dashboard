@@ -5,6 +5,7 @@ const Course = require('../models/Course');
 const User = require('../models/User');
 const Classroom = require('../models/Classroom');
 const { auth, instructorOnly } = require('../middleware/auth');
+const Assignment = require('../models/Assignment');
 
 // GET /api/instructor/stats/:instructorId
 router.get('/stats/:instructorId', async (req, res) => {
@@ -65,3 +66,32 @@ router.get('/classrooms', auth, instructorOnly, async (req, res) => {
 });
 
 module.exports = router;
+
+// Alias grading endpoint for assignments under /api/instructor
+// Matches frontend: PUT /api/instructor/assignments/:id/submissions/:submissionId/grade
+router.put('/assignments/:id/submissions/:submissionId/grade', auth, instructorOnly, async (req, res) => {
+  try {
+    const { score, feedback } = req.body;
+    const assignment = await Assignment.findById(req.params.id);
+    if (!assignment) {
+      return res.status(404).json({ error: 'Assignment not found' });
+    }
+    if (assignment.instructorId.toString() !== req.user.id) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+    const submission = assignment.submissions.id(req.params.submissionId);
+    if (!submission) {
+      return res.status(404).json({ error: 'Submission not found' });
+    }
+    submission.score = parseInt(score);
+    submission.feedback = feedback;
+    submission.isGraded = true;
+    submission.gradedBy = req.user.id;
+    submission.gradedAt = new Date();
+    await assignment.save();
+    res.json({ message: 'Submission graded successfully', submission });
+  } catch (err) {
+    console.error('Instructor grade alias error:', err.message);
+    res.status(500).json({ error: 'Server Error' });
+  }
+});

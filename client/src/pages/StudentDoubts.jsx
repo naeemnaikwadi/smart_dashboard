@@ -108,12 +108,19 @@ export default function StudentDoubts() {
 
       if (response.ok) {
         const data = await response.json();
-        setDoubts(data.doubts);
-        setPagination(data.pagination);
+        console.log('Doubts response:', data);
+        setDoubts(data.doubts || []);
+        setPagination(data.pagination || { currentPage: 1, totalPages: 1, totalDoubts: 0 });
+      } else {
+        const errorData = await response.json().catch(() => ({}));
+        console.error('Failed to fetch doubts:', response.status, errorData);
+        setError(`Failed to fetch doubts: ${errorData.message || response.statusText}`);
+        setDoubts([]);
       }
     } catch (error) {
       console.error('Error fetching doubts:', error);
       setError('Failed to fetch doubts');
+      setDoubts([]);
     } finally {
       setLoading(false);
     }
@@ -351,7 +358,7 @@ export default function StudentDoubts() {
                   <option value="">All Courses</option>
                   {courses.map(course => (
                     <option key={course._id} value={course._id}>
-                      {typeof course.name === 'string' ? course.name : 'Unknown Course'}
+                      {course && course.name ? course.name : 'Unknown Course'}
                     </option>
                   ))}
                 </select>
@@ -448,11 +455,11 @@ export default function StudentDoubts() {
                         <div className="flex items-center gap-6 text-sm text-gray-500 dark:text-gray-400 mb-3">
                           <div className="flex items-center gap-1">
                             <BookOpen className="w-4 h-4" />
-                            {typeof doubt.course === 'object' ? doubt.course.name : doubt.course}
+                            {doubt.course && typeof doubt.course === 'object' ? doubt.course.name : (doubt.course || 'Unknown Course')}
                           </div>
                           <div className="flex items-center gap-1">
                             <User className="w-4 h-4" />
-                            {typeof doubt.classroom === 'object' ? doubt.classroom.name : doubt.classroom}
+                            {doubt.classroom && typeof doubt.classroom === 'object' ? doubt.classroom.name : (doubt.classroom || 'Unknown Classroom')}
                           </div>
                           <div className="flex items-center gap-1">
                             <Calendar className="w-4 h-4" />
@@ -550,7 +557,7 @@ export default function StudentDoubts() {
                             )}
 
                             <p className="text-xs text-green-600 dark:text-green-300 mt-2">
-                              Answered by {typeof doubt.answer.instructor === 'object' ? doubt.answer.instructor.name : doubt.answer.instructor} on {formatDate(doubt.answer.answeredAt)}
+                              Answered by {doubt.answer.instructor && typeof doubt.answer.instructor === 'object' ? doubt.answer.instructor.name : (doubt.answer.instructor || 'Unknown')} on {formatDate(doubt.answer.answeredAt)}
                             </p>
                           </div>
                         )}
@@ -638,7 +645,7 @@ export default function StudentDoubts() {
                     <option value="">Select a course</option>
                     {courses.map(course => (
                       <option key={course._id} value={course._id}>
-                        {typeof course.name === 'string' ? course.name : 'Unknown Course'}
+                        {course && course.name ? course.name : 'Unknown Course'}
                       </option>
                     ))}
                   </select>

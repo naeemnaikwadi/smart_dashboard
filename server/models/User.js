@@ -16,13 +16,32 @@ const userSchema = new mongoose.Schema({
   },
   role: {
     type: String,
-    enum: ['student', 'instructor'],
+    enum: ['student', 'instructor', 'admin'],
     required: true
   },
   avatarUrl: {
     type: String,
     default: '/uploads/default-avatar.png'
-  }
+  },
+  collegeName: {
+    type: String,
+    default: ''
+  },
+  // Additional fields for admin management
+  isActive: {
+    type: Boolean,
+    default: true
+  },
+  createdBy: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User'
+  },
+  lastLogin: {
+    type: Date
+  },
+  permissions: [{
+    type: String
+  }]
 }, { timestamps: true });
 
 module.exports = mongoose.models.User || mongoose.model('User', userSchema);

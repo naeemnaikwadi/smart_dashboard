@@ -7,13 +7,42 @@ const { auth } = require('../middleware/auth');
 
 // Register
 router.post('/register', async (req, res) => {
-  const { name, email, password, role } = req.body;
+  const { name, email, password, role, collegeName } = req.body;
+  
   try {
+    // Validate required fields
+    if (!name || !email || !password || !role) {
+      return res.status(400).json({ message: 'All fields are required' });
+    }
+
+    // Check if user already exists
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
+      return res.status(400).json({ message: 'Email already exists' });
+    }
+
     const hashed = await bcrypt.hash(password, 10);
-    const user = await User.create({ name, email, password: hashed, role });
-    res.json({ message: 'User registered', user: { name: user.name, email: user.email, role: user.role } });
+    const user = await User.create({ 
+      name, 
+      email, 
+      password: hashed, 
+      role,
+      collegeName: collegeName || ''
+    });
+    
+    res.json({ 
+      message: 'User registered successfully', 
+      user: { 
+        _id: user._id,
+        name: user.name, 
+        email: user.email, 
+        role: user.role,
+        collegeName: user.collegeName
+      } 
+    });
   } catch (err) {
-    res.status(400).json({ error: 'Email already exists' });
+    console.error('Registration error:', err);
+    res.status(400).json({ message: 'Registration failed. Please try again.' });
   }
 });
 
@@ -35,7 +64,9 @@ router.post('/login', async (req, res) => {
       _id: user._id,            // <-- this line is required
       name: user.name,
       email: user.email,
-      role: user.role
+      role: user.role,
+      avatarUrl: user.avatarUrl,
+      collegeName: user.collegeName
     }
   });
 });
