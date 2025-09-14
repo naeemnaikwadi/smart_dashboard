@@ -85,6 +85,15 @@ app.use('/api/downloads', require('./routes/downloads')); // Downloads routes
 app.use('/api/livekit', require('./routes/livekit')); // LiveKit routes
 app.use('/api/admin', require('./routes/admin')); // Admin routes
 
+// ERP Routes
+app.use('/api/erp/admissions', require('./routes/admissions')); // Admissions routes
+app.use('/api/erp/fees', require('./routes/fees')); // Fee management routes
+app.use('/api/erp/hostels', require('./routes/hostels')); // Hostel management routes
+app.use('/api/erp/examinations', require('./routes/examinations')); // Examination routes
+app.use('/api/erp/import', require('./routes/import')); // Import routes
+app.use('/api/setup', require('./routes/setup')); // Setup routes
+app.use('/api', require('./routes/quick-setup')); // Quick setup routes
+
 // Test route
 app.get('/test', (req, res) => {
   res.json({ message: 'Server is running!', timestamp: new Date() });

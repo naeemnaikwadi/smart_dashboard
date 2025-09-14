@@ -51,6 +51,26 @@ import AdminCourseCreate from './pages/AdminCourseCreate';
 import AdminClassroomCreate from './pages/AdminClassroomCreate';
 import AllAssignments from './pages/AllAssignments';
 import AllQuizzes from './pages/AllQuizzes';
+import RoleBasedDashboard from './pages/RoleBasedDashboard';
+import FeeManagerDashboard from './pages/FeeManagerDashboard';
+import AdmissionOfficerDashboard from './pages/AdmissionOfficerDashboard';
+import RegistrarDashboard from './pages/RegistrarDashboard';
+import HostelManagerDashboard from './pages/HostelManagerDashboard';
+import ExamControllerDashboard from './pages/ExamControllerDashboard';
+import AccountantDashboard from './pages/AccountantDashboard';
+
+// ERP Pages
+import ERPDashboard from './pages/ERPDashboard';
+import AdmissionsPage from './pages/AdmissionsPage';
+import FeeManagementPage from './pages/FeeManagementPage';
+import HostelManagementPage from './pages/HostelManagementPage';
+import ExaminationsPage from './pages/ExaminationsPage';
+import StudentERPView from './pages/StudentERPView';
+import InstructorERPView from './pages/InstructorERPView';
+import EnhancedExaminationsPage from './pages/EnhancedExaminationsPage';
+import StudentResultsPage from './pages/StudentResultsPage';
+import StudentImportPage from './pages/StudentImportPage';
+import SetupPage from './pages/SetupPage';
 
 
 function App() {
@@ -437,6 +457,182 @@ function App() {
               <AdminDashboard />
             </ProtectedRoute>
           }
+        />
+
+        {/* Role-based Dashboard Routes */}
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <RoleBasedDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Fee Manager Routes */}
+        <Route
+          path="/fee-manager"
+          element={
+            <ProtectedRoute role="fee_manager">
+              <FeeManagerDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Admission Officer Routes */}
+        <Route
+          path="/admission-officer"
+          element={
+            <ProtectedRoute role="admission_officer">
+              <AdmissionOfficerDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Hostel Manager Routes */}
+        <Route
+          path="/hostel-manager"
+          element={
+            <ProtectedRoute role="hostel_manager">
+              <HostelManagerDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Exam Controller Routes */}
+        <Route
+          path="/exam-controller"
+          element={
+            <ProtectedRoute role="exam_controller">
+              <ExamControllerDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Accountant Routes */}
+        <Route
+          path="/accountant"
+          element={
+            <ProtectedRoute role="accountant">
+              <AccountantDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Registrar Routes */}
+        <Route
+          path="/registrar"
+          element={
+            <ProtectedRoute role="registrar">
+              <RegistrarDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* ERP Routes */}
+        <Route
+          path="/erp/dashboard"
+          element={
+            <ProtectedRoute>
+              <ERPDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/erp/admissions"
+          element={
+            <ProtectedRoute>
+              <AdmissionsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/erp/fees"
+          element={
+            <ProtectedRoute>
+              <FeeManagementPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/erp/hostels"
+          element={
+            <ProtectedRoute>
+              <HostelManagementPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/erp/examinations"
+          element={
+            <ProtectedRoute>
+              <ExaminationsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/erp/reports"
+          element={
+            <ProtectedRoute>
+              <ERPDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Student ERP Access */}
+        <Route
+          path="/student/erp"
+          element={
+            <ProtectedRoute role="student">
+              <StudentERPView />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Instructor ERP Access */}
+        <Route
+          path="/instructor/erp"
+          element={
+            <ProtectedRoute role="instructor">
+              <InstructorERPView />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Enhanced Examination System */}
+        <Route
+          path="/erp/examinations/enhanced"
+          element={
+            <ProtectedRoute>
+              <EnhancedExaminationsPage />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Student Results */}
+        <Route
+          path="/student/results"
+          element={
+            <ProtectedRoute role="student">
+              <StudentResultsPage />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Student Import */}
+        <Route
+          path="/erp/import/students"
+          element={
+            <ProtectedRoute role={['admin', 'admission_officer', 'registrar']}>
+              <StudentImportPage />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Setup Page */}
+        <Route
+          path="/setup"
+          element={<SetupPage />}
         />
       </Routes>
     </Router>

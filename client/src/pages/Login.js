@@ -51,15 +51,29 @@ export default function Login() {
         localStorage.removeItem('redirectAfterLogin');
         navigate(redirectPath);
       } else {
-        // Default navigation based on role
-        const role = res.data.user.role;
-        if (role === 'admin') {
-          navigate('/admin');
-        } else if (role === 'instructor') {
-          navigate('/instructor');
-        } else {
-          navigate('/student');
-        }
+      // Default navigation based on role
+      const role = res.data.user.role;
+      if (role === 'admin') {
+        navigate('/admin');
+      } else if (role === 'instructor') {
+        navigate('/instructor');
+      } else if (role === 'student') {
+        navigate('/student');
+      } else if (role === 'fee_manager') {
+        navigate('/fee-manager');
+      } else if (role === 'admission_officer') {
+        navigate('/admission-officer');
+      } else if (role === 'hostel_manager') {
+        navigate('/hostel-manager');
+      } else if (role === 'exam_controller') {
+        navigate('/exam-controller');
+      } else if (role === 'accountant') {
+        navigate('/accountant');
+      } else if (role === 'registrar') {
+        navigate('/registrar');
+      } else {
+        navigate('/dashboard');
+      }
       }
     } catch (error) {
       console.error('Login error:', error);

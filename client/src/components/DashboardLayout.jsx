@@ -16,7 +16,18 @@ import {
   Bell,
   Award,
   Star,
-  FileText
+  FileText,
+  // ERP Icons
+  UserPlus,
+  DollarSign,
+  Building,
+  ClipboardList,
+  GraduationCap,
+  CreditCard,
+  Home as HostelIcon,
+  BookOpenCheck,
+  BarChart3,
+  Settings
 } from 'lucide-react';
 import LiveSessionCalendar from './LiveSessionCalendar';
 import NotificationPopup from './NotificationPopup';
@@ -111,6 +122,13 @@ export default function DashboardLayout({ role, children }) {
         { label: 'Live Sessions', path: '/admin/live-sessions', icon: <Video size={18} /> },
         { label: 'Learning Paths', path: '/admin/learning-paths', icon: <TrendingUp size={18} /> },
         { label: 'System Health', path: '/admin/system-health', icon: <Activity size={18} /> },
+        // ERP Modules
+        { label: 'Admissions', path: '/erp/admissions', icon: <UserPlus size={18} /> },
+        { label: 'Fee Management', path: '/erp/fees', icon: <DollarSign size={18} /> },
+        { label: 'Hostel Management', path: '/erp/hostels', icon: <HostelIcon size={18} /> },
+              { label: 'Examinations', path: '/erp/examinations/enhanced', icon: <ClipboardList size={18} /> },
+              { label: 'Import Students', path: '/erp/import/students', icon: <Users size={18} /> },
+              { label: 'ERP Reports', path: '/erp/reports', icon: <BarChart3 size={18} /> },
         { label: 'Profile', path: '/profile', icon: <BadgeCheck size={18} /> },
       ]
     : resolvedRole === 'instructor'
@@ -126,10 +144,31 @@ export default function DashboardLayout({ role, children }) {
         { label: 'Reviews & Ratings', path: '/instructor/reviews', icon: <Star size={18} /> },
         { label: 'Upload Materials', path: '/upload', icon: <Upload size={18} /> },
         { label: 'Doubts', path: '/instructor/doubts', icon: <MessageCircle size={18} /> },
+        // ERP Access for Instructors
+        { label: 'ERP Dashboard', path: '/instructor/erp', icon: <BarChart3 size={18} /> },
         // Calendar button will open modal, not navigate
         { label: 'Calendar', path: null, icon: <Calendar size={18} />, isCalendar: true },
         // Replace Analytics with Learning Sessions overview
         { label: 'Learning Sessions', path: '/learning-paths', icon: <Target size={18} /> },
+        { label: 'Profile', path: '/profile', icon: <BadgeCheck size={18} /> },
+      ]
+    : ['admission_officer', 'fee_manager', 'hostel_manager', 'exam_controller', 'accountant', 'registrar'].includes(resolvedRole)
+    ? [
+        { label: 'ERP Dashboard', path: '/erp/dashboard', icon: <LayoutDashboard size={18} /> },
+        // Role-specific modules
+        ...(resolvedRole === 'admission_officer' || resolvedRole === 'registrar' ? [
+          { label: 'Admissions', path: '/erp/admissions', icon: <UserPlus size={18} /> },
+        ] : []),
+        ...(resolvedRole === 'fee_manager' || resolvedRole === 'accountant' || resolvedRole === 'registrar' ? [
+          { label: 'Fee Management', path: '/erp/fees', icon: <DollarSign size={18} /> },
+        ] : []),
+        ...(resolvedRole === 'hostel_manager' || resolvedRole === 'registrar' ? [
+          { label: 'Hostel Management', path: '/erp/hostels', icon: <HostelIcon size={18} /> },
+        ] : []),
+        ...(resolvedRole === 'exam_controller' || resolvedRole === 'registrar' ? [
+          { label: 'Examinations', path: '/erp/examinations/enhanced', icon: <ClipboardList size={18} /> },
+        ] : []),
+        { label: 'Reports', path: '/erp/reports', icon: <BarChart3 size={18} /> },
         { label: 'Profile', path: '/profile', icon: <BadgeCheck size={18} /> },
       ]
     : [
@@ -143,6 +182,9 @@ export default function DashboardLayout({ role, children }) {
         { label: 'Doubts', path: '/student/doubts', icon: <MessageCircle size={18} /> },
         { label: 'Assessments', path: '/assessments', icon: <Award size={18} /> },
         { label: 'Downloads', path: '/student/downloads', icon: <Download size={18} /> },
+        // ERP Access for Students
+        { label: 'My Academic Info', path: '/student/erp', icon: <FileText size={18} /> },
+        { label: 'My Results', path: '/student/results', icon: <Award size={18} /> },
         // Calendar button will open modal, not navigate
         { label: 'Calendar', path: null, icon: <Calendar size={18} />, isCalendar: true },
         { label: 'Certificates', path: '/certificates', icon: <BadgeCheck size={18} /> },
@@ -246,7 +288,14 @@ export default function DashboardLayout({ role, children }) {
               
               <h1 className="text-lg md:text-2xl font-bold text-gray-900 dark:text-white">
                 {resolvedRole === 'admin' ? 'Admin Dashboard' : 
-                 resolvedRole === 'instructor' ? 'Instructor Dashboard' : 'Student Dashboard'}
+                 resolvedRole === 'instructor' ? 'Instructor Dashboard' : 
+                 resolvedRole === 'admission_officer' ? 'Admissions Dashboard' :
+                 resolvedRole === 'fee_manager' ? 'Fee Management Dashboard' :
+                 resolvedRole === 'accountant' ? 'Accounting Dashboard' :
+                 resolvedRole === 'hostel_manager' ? 'Hostel Management Dashboard' :
+                 resolvedRole === 'exam_controller' ? 'Examination Dashboard' :
+                 resolvedRole === 'registrar' ? 'Registrar Dashboard' :
+                 'Student Dashboard'}
               </h1>
             </div>
             

@@ -16,7 +16,7 @@ const userSchema = new mongoose.Schema({
   },
   role: {
     type: String,
-    enum: ['student', 'instructor', 'admin'],
+    enum: ['student', 'instructor', 'admin', 'admission_officer', 'fee_manager', 'hostel_manager', 'exam_controller', 'accountant', 'registrar'],
     required: true
   },
   avatarUrl: {
@@ -41,7 +41,26 @@ const userSchema = new mongoose.Schema({
   },
   permissions: [{
     type: String
-  }]
+  }],
+  // ERP specific fields
+  department: {
+    type: String,
+    default: ''
+  },
+  designation: {
+    type: String,
+    default: ''
+  },
+  employeeId: {
+    type: String,
+    unique: true,
+    sparse: true
+  },
+  accessLevel: {
+    type: String,
+    enum: ['basic', 'intermediate', 'advanced', 'super_admin'],
+    default: 'basic'
+  }
 }, { timestamps: true });
 
 module.exports = mongoose.models.User || mongoose.model('User', userSchema);
